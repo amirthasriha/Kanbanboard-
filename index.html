@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Simple Kanban Board</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f5f7;
+      margin: 0;
+      padding: 20px;
+    }
+
+    h1 {
+      text-align: center;
+    }
+
+    .board {
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+      margin-top: 20px;
+    }
+
+    .column {
+      background: #ebecf0;
+      padding: 15px;
+      border-radius: 10px;
+      width: 300px;
+      min-height: 400px;
+    }
+
+    .column h2 {
+      text-align: center;
+    }
+
+    .task {
+      background: white;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 5px;
+      cursor: grab;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .add-task {
+      margin-top: 10px;
+      display: flex;
+      gap: 5px;
+    }
+
+    input {
+      flex: 1;
+      padding: 5px;
+    }
+
+    button {
+      padding: 5px 10px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<h1>Kanban Board</h1>
+
+<div class="board">
+  <div class="column" id="todo" ondrop="drop(event)" ondragover="allowDrop(event)">
+    <h2>To Do</h2>
+    <div class="add-task">
+      <input type="text" id="todo-input" placeholder="Add task">
+      <button onclick="addTask('todo')">Add</button>
+    </div>
+  </div>
+
+  <div class="column" id="inprogress" ondrop="drop(event)" ondragover="allowDrop(event)">
+    <h2>In Progress</h2>
+  </div>
+
+  <div class="column" id="done" ondrop="drop(event)" ondragover="allowDrop(event)">
+    <h2>Done</h2>
+  </div>
+</div>
+
+<script>
+  function allowDrop(ev) {
+    ev.preventDefault();
+  }
+
+  function drag(ev) {
+    ev.dataTransfer.setData("text", ev.target.id);
+  }
+
+  function drop(ev) {
+    ev.preventDefault();
+    const data = ev.dataTransfer.getData("text");
+    ev.target.closest('.column').appendChild(document.getElementById(data));
+  }
+
+  function addTask(columnId) {
+    const input = document.getElementById(columnId + '-input');
+    const text = input.value.trim();
+    if (!text) return;
+
+    const task = document.createElement('div');
+    task.className = 'task';
+    task.textContent = text;
+    task.id = 'task-' + Date.now();
+    task.draggable = true;
+    task.ondragstart = drag;
+
+    document.getElementById(columnId).appendChild(task);
+    input.value = '';
+  }
+</script>
+
+</body>
+</html>
